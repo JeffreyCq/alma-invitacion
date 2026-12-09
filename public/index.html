@@ -1084,10 +1084,13 @@ footer .big{font-family:"Baloo 2";color:var(--ocean-deep);font-size:.95rem;margi
       boat.y += (boat.targetY - boat.y) * 0.16;
       boat.y = clampY(boat.y);
 
-      speed = Math.min(5.2, 2.6 + score*0.02);
-      if(t % 70 === 0) spawnRock();
-      if(t % 55 === 0) spawnShell();
-      if(t % 260 === 0) spawnHeart();
+      speed = Math.min(5.2, 1.2 + score*0.015);
+      var rockInterval = Math.max(40, 120 - score*2);
+      var shellInterval = Math.max(35, 90 - score);
+      var heartInterval = Math.max(160, 320 - score*3);
+      if(t % rockInterval === 0) spawnRock();
+      if(t % shellInterval === 0) spawnShell();
+      if(t % heartInterval === 0) spawnHeart();
 
       for(var i = rocks.length-1; i>=0; i--){
         var r = rocks[i]; r.x -= speed;
