@@ -237,7 +237,7 @@ textarea{resize:vertical;min-height:70px}
 
 /* game */
 .game-wrap{text-align:center}
-#gameCanvas{width:100%;max-width:520px;height:auto;aspect-ratio:16/9;border-radius:18px;background:linear-gradient(180deg,#8fd9e8,#2fb6b0 60%,#136b7e);display:block;margin:0 auto;touch-action:manipulation}
+#gameCanvas{width:100%;max-width:520px;height:auto;aspect-ratio:16/9;border-radius:18px;background:linear-gradient(180deg,#8fd9e8,#2fb6b0 60%,#136b7e);display:block;margin:0 auto;touch-action:none}
 .game-hint{font-size:.85rem;color:var(--muted);margin-top:10px}
 .score-row{display:flex;justify-content:center;gap:24px;margin:12px 0;font-weight:800;color:var(--ocean-deep)}
 #playBtn{margin-top:14px}
@@ -1202,27 +1202,33 @@ footer .big{font-family:"Baloo 2";color:var(--ocean-deep);font-size:.95rem;margi
     }
 
     var dragging = false;
-    canvas.addEventListener('pointerdown', function(e){
+    canvas.addEventListener('mousedown', function(e){
       e.preventDefault();
-      canvas.setPointerCapture(e.pointerId);
       if(!running && !gameOver){ startGame(); }
       if(!running) return;
       dragging = true;
       setTargetFromClient(e.clientY);
     });
-    canvas.addEventListener('pointermove', function(e){
-      if(dragging && running){
-        e.preventDefault();
-        setTargetFromClient(e.clientY);
-      }
+    canvas.addEventListener('mousemove', function(e){
+      if(dragging && running) setTargetFromClient(e.clientY);
     });
-    canvas.addEventListener('pointerup', function(e){
+    window.addEventListener('mouseup', function(){ dragging = false; });
+
+    canvas.addEventListener('touchstart', function(e){
+      e.preventDefault();
+      if(!running && !gameOver){ startGame(); }
+      if(!running) return;
+      dragging = true;
+      setTargetFromClient(e.touches[0].clientY);
+    }, {passive:false});
+    canvas.addEventListener('touchmove', function(e){
+      e.preventDefault();
+      if(running && e.touches.length) setTargetFromClient(e.touches[0].clientY);
+    }, {passive:false});
+    canvas.addEventListener('touchend', function(e){
+      e.preventDefault();
       dragging = false;
-      canvas.releasePointerCapture(e.pointerId);
-    });
-    canvas.addEventListener('pointercancel', function(e){
-      dragging = false;
-    });
+    }, {passive:false});
     window.addEventListener('keydown', function(e){
       if(modal.hidden) return;
       if(e.code === 'ArrowUp' || e.code === 'KeyW'){ e.preventDefault(); if(running) boat.targetY = clampY(boat.targetY - 34); }
