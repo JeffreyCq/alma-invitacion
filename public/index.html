@@ -1204,15 +1204,25 @@ footer .big{font-family:"Baloo 2";color:var(--ocean-deep);font-size:.95rem;margi
     var dragging = false;
     canvas.addEventListener('pointerdown', function(e){
       e.preventDefault();
-      if(!running && !gameOver){ startGame(); return; }
+      canvas.setPointerCapture(e.pointerId);
+      if(!running && !gameOver){ startGame(); }
       if(!running) return;
       dragging = true;
       setTargetFromClient(e.clientY);
     });
     canvas.addEventListener('pointermove', function(e){
-      if(dragging && running) setTargetFromClient(e.clientY);
+      if(dragging && running){
+        e.preventDefault();
+        setTargetFromClient(e.clientY);
+      }
     });
-    window.addEventListener('pointerup', function(){ dragging = false; });
+    canvas.addEventListener('pointerup', function(e){
+      dragging = false;
+      canvas.releasePointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointercancel', function(e){
+      dragging = false;
+    });
     window.addEventListener('keydown', function(e){
       if(modal.hidden) return;
       if(e.code === 'ArrowUp' || e.code === 'KeyW'){ e.preventDefault(); if(running) boat.targetY = clampY(boat.targetY - 34); }
