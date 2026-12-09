@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cumpleaños de Alma</title>
+<style>
+/* layout concept: one scrolling island — a lagoon-blue hero that fades into a sand page, sections separated by hand-drawn wave dividers, like beach and sea trading places down the page */
+:root{
+  --ocean-deep:#0a4f63;
+  --ocean:#136b7e;
+  --lagoon:#2fb6b0;
+  --sand:#fdf4e2;
+  --sand-deep:#f7e6c2;
+  --coral:#ff6a4d;
+  --sun:#ffbf3f;
+  --ink:#113038;
+  --muted:#5c7c80;
+  --card:#ffffff;
+  color-scheme: light;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--sand);
+  color:var(--ink);
+  font-family:"Nunito", system-ui, sans-serif;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+  padding-bottom:0;
+  line-height:1.5;
+  overflow-x:hidden;
+}
+h1,h2,h3,.display{font-family:"Baloo 2","Nunito",system-ui,sans-serif}
+a{color:var(--ocean-deep)}
+.wrap{max-width:720px;margin:0 auto}
+img,svg{max-width:100%}
+button{font-family:inherit}
+
+/* ---- nav ---- */
+nav.sectionnav{
+  position:sticky; top:env(safe-area-inset-top,0px); z-index:30;
+  background:rgba(253,244,226,.94); backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--sand-deep);
+  margin:0 calc(-1 * max(16px, env(safe-area-inset-left,0px))) 0 calc(-1 * max(16px, env(safe-area-inset-right,0px)));
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:31;background:rgba(253,244,226,.94)}
+.nav-bar{
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  padding:10px max(16px, env(safe-area-inset-left,0px)) 10px max(16px, env(safe-area-inset-right,0px));
+}
+.music-group{
+  position:absolute;left:max(16px, env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);
+  display:flex;align-items:center;gap:6px;
+}
+.music-btn{
+  width:34px;height:34px;border-radius:50%;flex:0 0 auto;
+  background:#fff;border:1px solid var(--sand-deep);color:var(--ocean-deep);
+  display:flex;align-items:center;justify-content:center;font-size:.95rem;cursor:pointer;padding:0;
+}
+.music-btn[aria-pressed="true"]{background:var(--ocean-deep);color:#fff;border-color:var(--ocean-deep)}
+.volume-slider{
+  width:56px;height:4px;accent-color:var(--ocean-deep);cursor:pointer;flex:0 0 auto;
+}
+@media (max-width:420px){ .volume-slider{width:40px} }
+.nav-toggle{
+  display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--sand-deep);
+  border-radius:999px;padding:8px 16px 8px 10px;font-weight:800;font-size:.92rem;color:var(--ocean-deep);
+  cursor:pointer;max-width:100%;
+}
+.nav-toggle .icon-img{height:1.3em}
+.nav-current{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-chevron{transition:transform .2s ease;font-size:.8em;opacity:.7}
+.nav-toggle[aria-expanded="true"] .nav-chevron{transform:rotate(180deg)}
+.nav-hamburger{display:none;color:var(--ocean-deep)}
+@media (max-width:560px){
+  .nav-hamburger{display:inline-flex}
+  .nav-emoji,.nav-chevron{display:none}
+}
+.nav-menu{
+  position:fixed;left:0;right:0;top:0;z-index:29;
+  width:100%;max-width:100%;box-sizing:border-box;
+  max-height:calc(100vh - 60px);overflow-y:auto;overflow-x:hidden;
+  background:var(--sand);border-bottom:1px solid var(--sand-deep);
+  box-shadow:0 14px 24px -14px rgba(10,50,60,.35);
+  padding:8px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px));
+}
+.nav-menu[hidden]{display:none}
+.nav-menu-inner{display:grid;gap:6px;max-width:720px;margin:0 auto;width:100%;box-sizing:border-box}
+.nav-menu a{
+  display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;color:var(--ink);
+  padding:10px 12px;border-radius:12px;background:#fff;border:1px solid var(--sand-deep);
+  min-width:0;
+}
+.nav-menu a.active{background:var(--ocean-deep);color:#fff;border-color:var(--ocean-deep)}
+.nav-menu a .icon-img{height:1.3em;flex:0 0 auto}
+@media(min-width:620px){
+  .nav-menu-inner{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+}
+
+/* ---- hero ---- */
+.hero{
+  margin-top:calc(-1 * env(safe-area-inset-top,0px));
+  margin-left:calc(-1 * max(16px, env(safe-area-inset-left,0px)));
+  margin-right:calc(-1 * max(16px, env(safe-area-inset-right,0px)));
+  padding-top:calc(env(safe-area-inset-top,0px) + 3rem);
+  padding-bottom:2.5rem;
+  background:
+    radial-gradient(circle at 85% 8%, var(--sun) 0 4%, transparent 5%),
+    linear-gradient(180deg, var(--ocean-deep), var(--ocean) 55%, var(--lagoon));
+  color:#fff; position:relative; overflow:hidden;
+}
+.hero-inner{padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));max-width:720px;margin:0 auto;position:relative;z-index:2;text-align:center}
+.hero .eyebrow{font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem;opacity:.85}
+.hero h1{font-size:clamp(2.4rem,9vw,3.4rem);margin:.3rem 0 .6rem;text-wrap:balance;text-shadow:0 2px 0 rgba(0,0,0,.08)}
+.hero-title{display:flex;flex-direction:column;align-items:center;gap:.3rem;margin:.6rem 0 .8rem}
+.alma-title-img{width:min(320px,78%);height:auto;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35));animation:bob 4s ease-in-out infinite;transform-origin:50% 85%}
+@keyframes bob{
+  0%{transform:translateY(0) rotate(-2deg)}
+  25%{transform:translateY(-6px) rotate(0deg)}
+  50%{transform:translateY(0) rotate(2deg)}
+  75%{transform:translateY(5px) rotate(0deg)}
+  100%{transform:translateY(0) rotate(-2deg)}
+}
+@media (prefers-reduced-motion: reduce){.alma-title-img{animation:none}}
+.hero-sub{
+  font-family:"Baloo 2";font-weight:800;font-size:clamp(1.2rem,5vw,1.6rem);
+  display:inline-block;background:rgba(10,48,56,.55);backdrop-filter:blur(4px);
+  padding:6px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.25);
+  text-shadow:0 2px 4px rgba(0,0,0,.5)
+}
+.hero-textpanel{
+  display:inline-block;background:rgba(10,48,56,.4);backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.18);border-radius:20px;
+  padding:16px 22px;margin-top:.5rem
+}
+.hero-textpanel .lead{text-shadow:0 2px 6px rgba(0,0,0,.6);margin:0 0 1.2rem;font-weight:600}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.hero p.lead{font-size:1.05rem;max-width:34ch;margin:0 auto 1.4rem;opacity:.95}
+.hero .cta{
+  display:inline-block;background:var(--coral);color:#fff;font-weight:800;text-decoration:none;
+  padding:14px 26px;border-radius:999px;box-shadow:0 10px 24px -8px rgba(0,0,0,.4);font-size:1.02rem;
+}
+.hero-waves{position:absolute;left:0;right:0;bottom:-2px;z-index:1;line-height:0}
+.hero-characters{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center 85%;
+  z-index:1;opacity:.9;pointer-events:none
+}
+.hero-scrim{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg, rgba(10,79,99,.65) 0%, rgba(19,107,126,.3) 42%, rgba(10,79,99,.3) 70%, rgba(10,79,99,.65) 100%)
+}
+
+/* ---- generic section ---- */
+section{padding:3rem 0 1rem}
+.wave-divider{
+  position:relative;height:40px;overflow:hidden;line-height:0;
+  margin:0 calc(-1 * max(16px, env(safe-area-inset-left,0px))) -1px calc(-1 * max(16px, env(safe-area-inset-right,0px)))
+}
+.wave-divider.flip{transform:scaleY(-1)}
+.wave-layer{position:absolute;top:0;left:0;width:200%;height:100%;display:block}
+.section-head{text-align:center;margin-bottom:1.6rem}
+.section-head .eyebrow{color:var(--lagoon);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.75rem}
+.section-head h2{font-size:1.9rem;margin:.2rem 0 .4rem;text-wrap:balance}
+.section-head p{color:var(--muted);max-width:40ch;margin:0 auto}
+.section-icon{display:block;margin:0 auto .6rem;height:5rem;width:auto;filter:drop-shadow(0 8px 14px rgba(10,60,70,.3))}
+.detail-character{display:block;margin:0 auto .5rem;height:clamp(9rem,28vw,13rem);width:auto;filter:drop-shadow(0 10px 16px rgba(10,60,70,.25))}
+.gift-character{height:clamp(9rem,28vw,13rem);margin:0 auto .3rem}
+
+/* ---- cards ---- */
+.card{background:var(--card);border-radius:20px;padding:1.3rem 1.3rem;box-shadow:0 8px 24px -14px rgba(10,60,70,.35)}
+.grid{display:grid;gap:14px}
+@media(min-width:560px){.grid-2{grid-template-columns:1fr 1fr}.grid-3{grid-template-columns:1fr 1fr 1fr}}
+
+/* details */
+.detail-row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--sand-deep)}
+.detail-row:last-child{border-bottom:none}
+.detail-row .ico{font-size:1.4rem;line-height:1}
+.detail-row .ico img{height:1.8rem;width:auto;display:block}
+.detail-row .label{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.detail-row .value{font-weight:700;font-size:1.05rem}
+.linkbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.linkbtn{display:inline-flex;align-items:center;gap:6px;background:var(--sand-deep);color:var(--ink);text-decoration:none;font-weight:700;font-size:.85rem;padding:9px 14px;border-radius:999px}
+.linkbtn:hover{background:var(--lagoon);color:#fff}
+
+/* favorites */
+.fav-card{display:flex;gap:12px;align-items:flex-start}
+.fav-card .ico{font-size:1.8rem}
+.fav-card p{margin:0;font-size:.95rem}
+
+/* forms */
+label{display:block;font-size:.8rem;font-weight:800;color:var(--ocean-deep);margin:0 0 5px;text-transform:uppercase;letter-spacing:.04em}
+.field{margin-bottom:14px}
+input[type=text],input[type=tel],input[type=number],textarea,select{
+  width:100%;border:2px solid var(--sand-deep);background:#fff;border-radius:12px;padding:11px 13px;
+  font-size:1rem;color:var(--ink);font-family:inherit
+}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--lagoon);border-color:var(--lagoon)}
+textarea{resize:vertical;min-height:70px}
+.radiorow{display:flex;gap:10px;flex-wrap:wrap}
+.radiorow label{display:flex;align-items:center;gap:7px;border:2px solid var(--sand-deep);border-radius:12px;padding:10px 14px;font-weight:700;color:var(--ink);text-transform:none;font-size:.95rem;cursor:pointer;flex:1;justify-content:center}
+.radiorow input{accent-color:var(--lagoon)}
+.btn-primary{
+  background:var(--coral);color:#fff;border:none;font-weight:800;font-size:1rem;
+  padding:13px 20px;border-radius:999px;width:100%;cursor:pointer;box-shadow:0 8px 18px -8px rgba(255,106,77,.6)
+}
+.btn-primary:disabled{opacity:.6;cursor:default}
+.btn-primary:hover:not(:disabled){background:#ff5536}
+.status-msg{font-size:.9rem;margin-top:10px;font-weight:700}
+.status-msg.ok{color:#128a4a}
+.status-msg.err{color:#c03b2b}
+.rsvp-count{text-align:center;margin-top:18px;font-weight:800;color:var(--ocean-deep)}
+
+/* gifts */
+.chip{display:inline-block;background:var(--card);border:2px solid var(--sand-deep);border-radius:999px;padding:9px 16px;font-weight:700;font-size:.9rem;margin:4px}
+.gift-note{text-align:center;color:var(--muted);margin-top:16px;font-size:.92rem}
+
+/* game */
+.game-wrap{text-align:center}
+#gameCanvas{width:100%;max-width:520px;height:auto;aspect-ratio:16/9;border-radius:18px;background:linear-gradient(180deg,#8fd9e8,#2fb6b0 60%,#136b7e);display:block;margin:0 auto;touch-action:manipulation}
+.game-hint{font-size:.85rem;color:var(--muted);margin-top:10px}
+.score-row{display:flex;justify-content:center;gap:24px;margin:12px 0;font-weight:800;color:var(--ocean-deep)}
+#playBtn{margin-top:14px}
+.game-modal{
+  position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+  padding:max(16px, env(safe-area-inset-top,0px)) max(16px, env(safe-area-inset-right,0px)) max(16px, env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px));
+}
+.game-modal[hidden]{display:none}
+.game-modal-backdrop{position:absolute;inset:0;background:rgba(8,36,44,.68);backdrop-filter:blur(2px)}
+.game-modal-panel{
+  position:relative;z-index:1;background:var(--card);border-radius:22px;padding:1.3rem;
+  max-width:560px;width:100%;max-height:92vh;overflow-y:auto;text-align:center;
+  box-shadow:0 24px 60px -12px rgba(0,0,0,.5);
+}
+.game-modal-close{
+  position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;
+  background:#fff;border:1px solid var(--sand-deep);cursor:pointer;font-size:1rem;color:var(--ink);
+  display:flex;align-items:center;justify-content:center;padding:0;
+}
+.score-name-form{margin-top:1rem;text-align:left}
+.score-result{text-align:center;font-weight:800;color:var(--ocean-deep);margin:0 0 .8rem}
+.board{margin-top:1.4rem;background:var(--card);border-radius:18px;padding:1rem 1.2rem;text-align:left}
+.board h3{margin:0 0 10px;font-size:1.05rem;text-align:center}
+.board-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--sand-deep);font-weight:700}
+.board-row:last-child{border-bottom:none}
+.board-row .rank{color:var(--lagoon);width:2.2em}
+.board-empty{color:var(--muted);text-align:center;font-weight:600;font-size:.9rem}
+
+/* wishes */
+.wish-card{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.wish-card .who{font-weight:800;color:var(--ocean-deep)}
+.wish-card .when{font-size:.75rem;color:var(--muted);float:right}
+.wish-card p{margin:6px 0 0}
+
+footer{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  text-align:center;color:var(--muted);font-size:.78rem;
+  background:var(--sand);border-top:1px solid var(--sand-deep);
+  padding-top:.5rem;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+  box-shadow:0 -8px 20px -10px rgba(10,50,60,.25);
+}
+footer .big{font-family:"Baloo 2";color:var(--ocean-deep);font-size:.95rem;margin-bottom:.1rem;font-weight:800}
+.wave-footer-bg{
+  position:relative;overflow:hidden;height:min(16vw,100px);min-height:56px;
+  margin-top:.5rem;
+  margin-left:calc(-1 * max(16px, env(safe-area-inset-left,0px)));
+  margin-right:calc(-1 * max(16px, env(safe-area-inset-right,0px)));
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  background:linear-gradient(180deg, var(--sand) 0%, var(--ocean) 70%);
+}
+.wf-layer{
+  position:absolute;top:0;left:0;height:100%;
+  background-image:url('wave-footer.png');
+  background-repeat:no-repeat;background-size:auto 100%;background-position:left center;
+  will-change:transform;
+}
+.wf-back{opacity:.55;filter:saturate(.85) brightness(.92)}
+@media (prefers-reduced-motion: reduce){.wf-layer{animation:none}}
+.icon-img{height:1.15em;width:auto;vertical-align:-0.22em;margin-right:3px}
+.icon-img.lg{height:1.6em;vertical-align:-0.32em}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+</head>
+<body>
+
+<nav class="sectionnav">
+  <div class="nav-bar">
+    <div class="music-group">
+      <button class="music-btn" id="playToggle" type="button" aria-pressed="false" aria-label="Reproducir música">
+        <span id="playIcon">▶️</span>
+      </button>
+      <button class="music-btn" id="muteToggle" type="button" aria-pressed="false" aria-label="Silenciar">
+        <span id="volIcon">🔊</span>
+      </button>
+      <input type="range" id="volumeSlider" class="volume-slider" min="0" max="100" value="70" aria-label="Volumen">
+    </div>
+    <audio id="bgMusic" src="music/web.mp3" loop preload="auto"></audio>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu">
+      <span class="nav-hamburger" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 20 20"><rect y="3" width="20" height="2.4" rx="1.2" fill="currentColor"/><rect y="8.8" width="20" height="2.4" rx="1.2" fill="currentColor"/><rect y="14.6" width="20" height="2.4" rx="1.2" fill="currentColor"/></svg></span>
+      <img id="navIcon" class="icon-img nav-emoji" src="icon-flor.png" alt="">
+      <span class="nav-current" id="navCurrent">Alma</span>
+      <span class="nav-chevron">▾</span>
+    </button>
+  </div>
+  <div class="nav-menu" id="navMenu" hidden><div class="nav-menu-inner">
+    <a href="#inicio" data-icon="icon-flor.png" data-label="Alma"><img class="icon-img" src="icon-flor.png" alt=""> Alma</a>
+    <a href="#detalles" data-icon="icon-calendario.png" data-label="Detalles"><img class="icon-img" src="icon-calendario.png" alt=""> Detalles</a>
+    <a href="#favoritos" data-icon="icon-ola.png" data-label="Favoritos"><img class="icon-img" src="icon-ola.png" alt=""> Favoritos</a>
+    <a href="#confirmar" data-icon="icon-check.png" data-label="Confirmar"><img class="icon-img" src="icon-check.png" alt=""> Confirmar</a>
+    <a href="#regalos" data-icon="icon-regalo.png" data-label="Regalos"><img class="icon-img" src="icon-regalo.png" alt=""> Regalos</a>
+    <a href="#juego" data-icon="icon-canoa.png" data-label="Juego"><img class="icon-img" src="icon-canoa.png" alt=""> Juego</a>
+    <a href="#deseos" data-icon="icon-sobre.png" data-label="Deseos"><img class="icon-img" src="icon-sobre.png" alt=""> Deseos</a>
+  </div></div>
+</nav>
+
+<header class="hero" id="inicio">
+  <img class="hero-characters" src="maui-moana.png" alt="Maui y Moana">
+  <div class="hero-scrim"></div>
+  <div class="hero-inner">
+    <div class="eyebrow">Una fiesta en el mar</div>
+    <h1 class="hero-title"><img src="alma-title.webp" alt="Alma" class="alma-title-img"><span class="visually-hidden">Alma</span><span class="hero-sub">¡cumple años! 🌺</span></h1>
+    <div class="hero-textpanel">
+      <p class="lead">Zarpamos a celebrar a nuestra pequeña navegante. Ven con nosotros, sigue el camino del agua y no faltes a esta aventura 🌊🐚</p>
+      <a class="cta" href="#confirmar">Quiero confirmar mi asistencia 🌺</a>
+    </div>
+  </div>
+  <div class="hero-waves"><svg viewBox="0 0 1440 90" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;height:60px;display:block"><path d="M0,40 C240,90 480,0 720,40 C960,80 1200,10 1440,40 L1440,90 L0,90 Z" fill="#fdf4e2"/></svg></div>
+</header>
+
+<main class="wrap">
+
+<section id="detalles">
+  <div class="section-head">
+    <img class="detail-character" src="alma-character.png" alt="Alma">
+    <div class="eyebrow">Zarpe</div>
+    <h2>Detalles de la travesía</h2>
+    <p>Guarda la fecha y prepárate para navegar hasta la fiesta.</p>
+  </div>
+  <div class="card">
+    <div class="detail-row">
+      <div class="ico"><img src="icon-calendario.png" alt=""></div>
+      <div><div class="label">Fecha</div><div class="value">Domingo 17 de enero</div></div>
+    </div>
+    <div class="detail-row">
+      <div class="ico">⏰</div>
+      <div><div class="label">Hora</div><div class="value">2:30 pm</div></div>
+    </div>
+    <div class="detail-row">
+      <div class="ico"><img src="icon-ubicacion.png" alt=""></div>
+      <div><div class="label">Lugar</div><div class="value">La Casa de Alma</div></div>
+    </div>
+    <div class="linkbtns">
+      <a class="linkbtn" id="calBtn" href="#" target="_blank" rel="noopener"><img class="icon-img" src="icon-calendario.png" alt=""> Agregar al calendario</a>
+    </div>
+  </div>
+</section>
+
+<div class="wave-divider">
+  <svg class="wave-layer wave-back" viewBox="0 0 2880 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path d="M0,30 C240,70 480,0 720,30 C960,60 1200,10 1440,30 C1680,70 1920,0 2160,30 C2400,60 2640,10 2880,30 L2880,60 L0,60 Z" fill="var(--lagoon)" opacity=".4"/></svg>
+  <svg class="wave-layer wave-front" viewBox="0 0 2880 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path d="M0,30 C240,70 480,0 720,30 C960,60 1200,10 1440,30 C1680,70 1920,0 2160,30 C2400,60 2640,10 2880,30 L2880,60 L0,60 Z" fill="var(--sand-deep)"/></svg>
+</div>
+
+<section id="favoritos" style="background:var(--sand-deep);margin:0 calc(-1 * max(16px, env(safe-area-inset-left,0px))) 0 calc(-1 * max(16px, env(safe-area-inset-right,0px)));padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))">
+  <div class="section-head">
+    <img class="section-icon" src="icon-ola.png" alt="">
+    <div class="eyebrow">A bordo con Alma</div>
+    <h2>Lo que le encanta a nuestra navegante</h2>
+  </div>
+  <div class="grid grid-2">
+    <div class="card fav-card"><div class="ico">🌊</div><p>Alma ama el mar: chapotear, perseguir olas y sentir la arena entre los dedos.</p></div>
+    <div class="card fav-card"><div class="ico">🥥</div><p>Su heroína favorita es Moana, y canta "Vaiana" a todo pulmón cada vez que suena.</p></div>
+    <div class="card fav-card"><div class="ico">🐓</div><p>Le encanta reírse con los personajes torpes de la isla, ¡como el gallito Heihei!</p></div>
+    <div class="card fav-card"><div class="ico">🌺</div><p>Las flores de hibisco, los colores tropicales y bailar descalza son sus favoritos.</p></div>
+  </div>
+</section>
+
+<div class="wave-divider flip">
+  <svg class="wave-layer wave-back" viewBox="0 0 2880 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path d="M0,30 C240,70 480,0 720,30 C960,60 1200,10 1440,30 C1680,70 1920,0 2160,30 C2400,60 2640,10 2880,30 L2880,60 L0,60 Z" fill="var(--lagoon)" opacity=".4"/></svg>
+  <svg class="wave-layer wave-front" viewBox="0 0 2880 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path d="M0,30 C240,70 480,0 720,30 C960,60 1200,10 1440,30 C1680,70 1920,0 2160,30 C2400,60 2640,10 2880,30 L2880,60 L0,60 Z" fill="var(--sand-deep)"/></svg>
+</div>
+
+<section id="confirmar">
+  <div class="section-head">
+    <div class="eyebrow">Confirma tu asistencia</div>
+    <h2>¿Nos acompañas en el viaje?</h2>
+    <p>Tu respuesta nos ayuda muchísimo a preparar todo con cariño.</p>
+  </div>
+  <div class="card">
+    <form id="rsvpForm">
+      <div class="field">
+        <label for="rsvpName">Nombre completo</label>
+        <input type="text" id="rsvpName" required maxlength="80" placeholder="Tu nombre">
+      </div>
+      <div class="field">
+        <label>¿Asistirás?</label>
+        <div class="radiorow">
+          <label><input type="radio" name="attending" value="si" checked> Sí, ahí estaré 🌺</label>
+          <label><input type="radio" name="attending" value="no"> No podré ir 😢</label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="rsvpGuests">Número de personas (incluyéndote)</label>
+        <input type="number" id="rsvpGuests" min="1" max="30" value="1">
+      </div>
+      <div class="field">
+        <label for="rsvpPhone">Teléfono (opcional)</label>
+        <input type="tel" id="rsvpPhone" maxlength="30" placeholder="6000-0000">
+      </div>
+      <div class="field">
+        <label for="rsvpMsg">Mensaje (opcional)</label>
+        <textarea id="rsvpMsg" maxlength="300" placeholder="¡Un mensaje para Alma!"></textarea>
+      </div>
+      <button type="submit" class="btn-primary" id="rsvpSubmit">Enviar confirmación 🌺</button>
+      <div class="status-msg" id="rsvpStatus"></div>
+    </form>
+    <div class="rsvp-count" id="rsvpCount">Cargando confirmaciones…</div>
+  </div>
+  <div style="text-align:center;margin-top:16px">
+    <p style="color:var(--muted);font-weight:700;margin-bottom:8px">¿Prefieres confirmar por WhatsApp?</p>
+    <a class="linkbtn" href="https://wa.me/50688022261?text=%C2%A1Hola!%20quiero%20confirmar%20mi%20asistencia%20al%20cumplea%C3%B1os%20de%20Alma%20%F0%9F%8C%BA" target="_blank" rel="noopener">📱 Mamá</a>
+  </div>
+</section>
+
+<div class="wave-divider">
+  <svg class="wave-layer wave-back" viewBox="0 0 2880 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path d="M0,30 C240,70 480,0 720,30 C960,60 1200,10 1440,30 C1680,70 1920,0 2160,30 C2400,60 2640,10 2880,30 L2880,60 L0,60 Z" fill="var(--lagoon)" opacity=".4"/></svg>
+  <svg class="wave-layer wave-front" viewBox="0 0 2880 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path d="M0,30 C240,70 480,0 720,30 C960,60 1200,10 1440,30 C1680,70 1920,0 2160,30 C2400,60 2640,10 2880,30 L2880,60 L0,60 Z" fill="var(--sand-deep)"/></svg>
+</div>
+
+<section id="regalos" style="background:var(--sand-deep);margin:0 calc(-1 * max(16px, env(safe-area-inset-left,0px))) 0 calc(-1 * max(16px, env(safe-area-inset-right,0px)));padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));padding-top:.5rem">
+  <div class="section-head">
+    <img class="section-icon gift-character" src="alma-gift.png" alt="Alma con un regalo">
+    <div class="eyebrow">¿Quieres traer un detalle?</div>
+    <h2>Ideas de regalo</h2>
+  </div>
+  <div style="text-align:center">
+    <span class="chip"><img class="icon-img" src="icon-oso.png" alt=""> Juguetes educativos</span>
+    <span class="chip"><img class="icon-img" src="icon-camisa.png" alt=""> Ropa</span>
+    <span class="chip"><img class="icon-img" src="icon-libro.png" alt=""> Libros</span>
+  </div>
+  <p class="gift-note">Pero recuerda: ¡tu presencia es el mejor regalo para nuestra pequeña! 💕</p>
+</section>
+
+<div class="wave-divider flip">
+  <svg class="wave-layer wave-back" viewBox="0 0 2880 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path d="M0,30 C240,70 480,0 720,30 C960,60 1200,10 1440,30 C1680,70 1920,0 2160,30 C2400,60 2640,10 2880,30 L2880,60 L0,60 Z" fill="var(--lagoon)" opacity=".4"/></svg>
+  <svg class="wave-layer wave-front" viewBox="0 0 2880 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path d="M0,30 C240,70 480,0 720,30 C960,60 1200,10 1440,30 C1680,70 1920,0 2160,30 C2400,60 2640,10 2880,30 L2880,60 L0,60 Z" fill="var(--sand-deep)"/></svg>
+</div>
+
+<section id="juego">
+  <div class="section-head">
+    <img class="section-icon" src="icon-canoa.png" alt="">
+    <div class="eyebrow">Minijuego</div>
+    <h2>Encuentra el Corazón de Te Fiti</h2>
+    <p>Guía la canoa de Alma arrastrando el dedo o el mouse, o con las flechas ↑ ↓. Recoge caracolas, busca el Corazón de Te Fiti y esquiva las rocas.</p>
+  </div>
+  <div class="card game-wrap">
+    <button class="btn-primary" id="playBtn" style="max-width:260px">Jugar 🌺</button>
+    <div class="game-hint">Se abre en una ventana aparte · Mejor puntaje: <span id="bestScore">0</span></div>
+    <div class="board">
+      <h3><img class="icon-img" src="icon-trofeo.png" alt=""> Tabla de puntuaciones</h3>
+      <div id="boardList" class="board-empty">Aún no hay puntajes. ¡Sé la primera!</div>
+    </div>
+  </div>
+</section>
+
+<div class="game-modal" id="gameModal" hidden>
+  <div class="game-modal-backdrop" id="gameModalBackdrop"></div>
+  <div class="game-modal-panel">
+    <button class="game-modal-close" id="gameModalClose" type="button" aria-label="Cerrar juego">✕</button>
+    <canvas id="gameCanvas" width="520" height="292"></canvas>
+    <div class="score-row"><div>Puntaje: <span id="liveScore">0</span></div></div>
+    <div class="game-hint" id="gameHint">Arrastra sobre el agua o usa las flechas ↑ ↓ para guiar la canoa</div>
+
+    <div id="scoreNameForm" class="score-name-form" hidden>
+      <p class="score-result">¡Juego terminado! Puntaje: <strong id="finalScore">0</strong></p>
+      <div class="field">
+        <label for="scoreName">Tu nombre</label>
+        <input type="text" id="scoreName" maxlength="40" placeholder="¿Quién jugó?">
+      </div>
+      <button class="btn-primary" id="scoreSaveBtn">Guardar puntaje 🏆</button>
+      <div class="status-msg" id="scoreStatus"></div>
+      <button class="btn-primary" id="playAgainBtn" style="background:var(--ocean-deep);margin-top:8px" hidden>Jugar de nuevo 🌺</button>
+    </div>
+  </div>
+</div>
+
+<div class="wave-divider">
+  <svg class="wave-layer wave-back" viewBox="0 0 2880 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path d="M0,30 C240,70 480,0 720,30 C960,60 1200,10 1440,30 C1680,70 1920,0 2160,30 C2400,60 2640,10 2880,30 L2880,60 L0,60 Z" fill="var(--lagoon)" opacity=".4"/></svg>
+  <svg class="wave-layer wave-front" viewBox="0 0 2880 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path d="M0,30 C240,70 480,0 720,30 C960,60 1200,10 1440,30 C1680,70 1920,0 2160,30 C2400,60 2640,10 2880,30 L2880,60 L0,60 Z" fill="var(--sand-deep)"/></svg>
+</div>
+
+<section id="deseos" style="background:var(--sand-deep);margin:0 calc(-1 * max(16px, env(safe-area-inset-left,0px))) 0 calc(-1 * max(16px, env(safe-area-inset-right,0px)));padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))">
+  <div class="section-head">
+    <img class="section-icon" src="icon-sobre.png" alt="">
+    <div class="eyebrow">Muro de cariño</div>
+    <h2>Deja tus buenos deseos para Alma</h2>
+  </div>
+  <div class="card">
+    <form id="wishForm">
+      <div class="field">
+        <label for="wishName">Tu nombre</label>
+        <input type="text" id="wishName" required maxlength="60" placeholder="¿Quién eres?">
+      </div>
+      <div class="field">
+        <label for="wishMsg">Tu deseo</label>
+        <textarea id="wishMsg" required maxlength="400" placeholder="Escribe tu mensaje para Alma"></textarea>
+      </div>
+      <button type="submit" class="btn-primary" id="wishSubmit">Enviar deseo 🌼</button>
+      <div class="status-msg" id="wishStatus"></div>
+    </form>
+  </div>
+  <div id="wishList" style="margin-top:16px"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="big">¡Gracias por celebrar a Alma! 🌺</div>
+  <div>Con amor, su familia</div>
+  <div class="wave-footer-bg" aria-hidden="true">
+    <div class="wf-layer wf-back"></div>
+    <div class="wf-layer wf-front"></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- background music ----------
+  (function(){
+    var audio = document.getElementById('bgMusic');
+    var playBtn = document.getElementById('playToggle');
+    var playIcon = document.getElementById('playIcon');
+    var muteBtn = document.getElementById('muteToggle');
+    var volIcon = document.getElementById('volIcon');
+    var slider = document.getElementById('volumeSlider');
+    if(!audio || !playBtn) return;
+
+    audio.volume = (parseInt(slider.value, 10) || 70) / 100;
+
+    function setPlayIcon(playing){
+      playIcon.textContent = playing ? '⏸️' : '▶️';
+      playBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      playBtn.setAttribute('aria-label', playing ? 'Pausar música' : 'Reproducir música');
+    }
+    function setVolIcon(){
+      var muted = audio.muted || audio.volume === 0;
+      volIcon.textContent = muted ? '🔇' : '🔊';
+      muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      muteBtn.setAttribute('aria-label', muted ? 'Activar sonido' : 'Silenciar');
+    }
+    setVolIcon();
+
+    var fallbackArmed = false;
+    function armFallback(){
+      if(fallbackArmed) return;
+      fallbackArmed = true;
+      function onFirstInteract(){
+        audio.play().then(function(){ setPlayIcon(true); }).catch(function(){});
+      }
+      window.addEventListener('pointerdown', onFirstInteract, { once: true });
+      window.addEventListener('keydown', onFirstInteract, { once: true });
+    }
+
+    audio.play().then(function(){ setPlayIcon(true); }).catch(function(){ setPlayIcon(false); armFallback(); });
+
+    playBtn.addEventListener('click', function(){
+      if(audio.paused){
+        audio.play().then(function(){ setPlayIcon(true); }).catch(function(){});
+      } else {
+        audio.pause();
+      }
+    });
+    audio.addEventListener('play', function(){ setPlayIcon(true); });
+    audio.addEventListener('pause', function(){ setPlayIcon(false); });
+
+    muteBtn.addEventListener('click', function(){
+      audio.muted = !audio.muted;
+      setVolIcon();
+    });
+    slider.addEventListener('input', function(){
+      audio.volume = (parseInt(slider.value, 10) || 0) / 100;
+      if(audio.volume > 0) audio.muted = false;
+      setVolIcon();
+    });
+  })();
+
+  // ---------- footer wave band: pan a single (non-tiled) image left-right, no seams ----------
+  (function(){
+    var band = document.querySelector('.wave-footer-bg');
+    var back = document.querySelector('.wf-back');
+    var front = document.querySelector('.wf-front');
+    if(!band || !back || !front) return;
+    var NATURAL_RATIO = 2000 / 224; // wave-footer.png width / height
+    var anims = [];
+
+    function layout(){
+      anims.forEach(function(a){ a.cancel(); });
+      anims = [];
+      var bandW = band.clientWidth;
+      var bandH = band.clientHeight;
+      var tileW = Math.max(bandW * 1.35, bandH * NATURAL_RATIO);
+      var shift = tileW - bandW;
+      [back, front].forEach(function(el, i){
+        el.style.width = tileW + 'px';
+        if(reduceMotion){
+          el.style.transform = 'translateX(' + (-shift / 2) + 'px)';
+          return;
+        }
+        var duration = i === 0 ? 34000 : 22000;
+        var anim = el.animate(
+          [ { transform: 'translateX(0px)' }, { transform: 'translateX(' + (-shift) + 'px)' } ],
+          { duration: duration, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' }
+        );
+        anims.push(anim);
+      });
+    }
+    layout();
+    window.addEventListener('resize', layout);
+  })();
+
+  // ---------- fixed footer: keep page content clear of it ----------
+  (function(){
+    var footer = document.querySelector('footer');
+    if(!footer) return;
+    function pad(){
+      document.body.style.paddingBottom = footer.offsetHeight + 'px';
+    }
+    pad();
+    window.addEventListener('resize', pad);
+    if('ResizeObserver' in window){
+      new ResizeObserver(pad).observe(footer);
+    }
+  })();
+
+  // ---------- section nav: current-section label + dropdown + smooth scroll ----------
+  (function(){
+    var toggle = document.getElementById('navToggle');
+    var menu = document.getElementById('navMenu');
+    var navBar = document.querySelector('.nav-bar');
+    var navIcon = document.getElementById('navIcon');
+    var navCurrent = document.getElementById('navCurrent');
+    var links = Array.prototype.slice.call(menu.querySelectorAll('a'));
+    var sections = links.map(function(a){
+      return document.querySelector(a.getAttribute('href'));
+    }).filter(Boolean);
+
+    function closeMenu(){
+      menu.hidden = true;
+      toggle.setAttribute('aria-expanded','false');
+    }
+    function openMenu(){
+      var r = navBar.getBoundingClientRect();
+      menu.style.top = Math.round(r.bottom) + 'px';
+      menu.style.maxHeight = 'calc(100vh - ' + Math.round(r.bottom) + 'px)';
+      menu.hidden = false;
+      toggle.setAttribute('aria-expanded','true');
+    }
+    toggle.addEventListener('click', function(){
+      if(menu.hidden) openMenu(); else closeMenu();
+    });
+    document.addEventListener('click', function(e){
+      if(!menu.hidden && !menu.contains(e.target) && e.target !== toggle && !toggle.contains(e.target)){
+        closeMenu();
+      }
+    });
+    links.forEach(function(a){
+      a.addEventListener('click', function(e){
+        e.preventDefault();
+        closeMenu();
+        var target = document.querySelector(a.getAttribute('href'));
+        if(target){
+          target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    function setActive(id){
+      links.forEach(function(a){
+        var isActive = a.getAttribute('href') === '#' + id;
+        a.classList.toggle('active', isActive);
+        if(isActive){
+          navIcon.src = a.getAttribute('data-icon') || '';
+          navCurrent.textContent = a.getAttribute('data-label') || a.textContent.trim();
+        }
+      });
+    }
+
+    if('IntersectionObserver' in window){
+      var navH = 60;
+      var observer = new IntersectionObserver(function(entries){
+        var best = null;
+        entries.forEach(function(entry){
+          if(entry.isIntersecting){
+            if(!best || entry.intersectionRatio > best.intersectionRatio) best = entry;
+          }
+        });
+        if(best) setActive(best.target.id);
+      }, { rootMargin: '-' + navH + 'px 0px -60% 0px', threshold: [0, 0.25, 0.5, 0.75, 1] });
+      sections.forEach(function(s){ observer.observe(s); });
+    }
+  })();
+
+  // ---------- parallax on scroll ----------
+  (function(){
+    if(reduceMotion) return;
+    var heroChars = document.querySelector('.hero-characters');
+    var heroEl = document.querySelector('.hero');
+    var ticking = false;
+
+    function update(){
+      ticking = false;
+      var y = window.scrollY || window.pageYOffset;
+
+      if(heroChars && heroEl){
+        var heroH = heroEl.offsetHeight;
+        if(y < heroH){
+          heroChars.style.transform = 'translateY(' + (y * 0.25) + 'px)';
+        }
+      }
+    }
+    function onScroll(){
+      if(!ticking){
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+  })();
+
+  // ---------- calendar link ----------
+  var calBtn = document.getElementById('calBtn');
+  // Sunday Jan 17, 2:30pm - 5:30pm local time, formatted as a floating (local) time for Google Calendar
+  var start = '20270117T143000';
+  var end   = '20270117T173000';
+  calBtn.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' +
+    encodeURIComponent('Cumpleaños de Alma') + '&dates=' + start + '/' + end +
+    '&location=' + encodeURIComponent('La Casa de Alma') +
+    '&details=' + encodeURIComponent('¡Ven a celebrar el cumpleaños de Alma! 🌺');
+
+  // ---------- tiny API client (talks to our own Express + SQLite backend) ----------
+  var API_BASE = '/api';
+  function apiGet(path){
+    return fetch(API_BASE + path).then(function(r){
+      if(!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    });
+  }
+  function apiPost(path, data){
+    return fetch(API_BASE + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(function(r){
+      if(!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    });
+  }
+
+  function fmtWhen(ts){
+    if(!ts) return '';
+    var diffMs = Date.now() - ts;
+    var days = Math.floor(diffMs / 86400000);
+    if(days <= 0){
+      var hrs = Math.floor(diffMs/3600000);
+      if(hrs <= 0) return 'hace un momento';
+      return 'hace ' + hrs + 'h';
+    }
+    return 'hace ' + days + ' d';
+  }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+
+  // ---------- RSVP ----------
+  function wireRsvp(){
+    var form = document.getElementById('rsvpForm');
+    var submitBtn = document.getElementById('rsvpSubmit');
+    var statusEl = document.getElementById('rsvpStatus');
+    var countEl = document.getElementById('rsvpCount');
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var name = document.getElementById('rsvpName').value.trim();
+      if(!name) return;
+      var attending = form.querySelector('input[name=attending]:checked').value;
+      var guests = Math.max(1, parseInt(document.getElementById('rsvpGuests').value, 10) || 1);
+      var phone = document.getElementById('rsvpPhone').value.trim();
+      var msg = document.getElementById('rsvpMsg').value.trim();
+      submitBtn.disabled = true;
+      statusEl.textContent = '';
+      apiPost('/rsvps', {
+        name: name, attending: attending, guests: attending === 'si' ? guests : 0,
+        phone: phone, message: msg
+      }).then(function(){
+        statusEl.textContent = '¡Gracias! Tu confirmación fue enviada 🌺';
+        statusEl.className = 'status-msg ok';
+        form.reset();
+        try{ localStorage.setItem('alana_guest_name', name); }catch(e){}
+        loadRsvpSummary();
+      }).catch(function(){
+        statusEl.textContent = 'No se pudo enviar. Intenta de nuevo en un momento.';
+        statusEl.className = 'status-msg err';
+      }).finally(function(){ submitBtn.disabled = false; });
+    });
+
+    function loadRsvpSummary(){
+      apiGet('/rsvps/summary').then(function(data){
+        var families = data.families || 0, guests = data.guests || 0;
+        countEl.textContent = families === 0
+          ? 'Sé la primera familia en confirmar 🌺'
+          : '🎉 ' + families + (families===1?' familia confirmada':' familias confirmadas') + ' (' + guests + ' invitados en total)';
+      }).catch(function(){
+        countEl.textContent = 'No se pudieron cargar las confirmaciones.';
+      });
+    }
+    loadRsvpSummary();
+    setInterval(loadRsvpSummary, 15000);
+  }
+
+  // ---------- wishes ----------
+  function wireWishes(){
+    var form = document.getElementById('wishForm');
+    var submitBtn = document.getElementById('wishSubmit');
+    var statusEl = document.getElementById('wishStatus');
+    var listEl = document.getElementById('wishList');
+
+    try{
+      var savedName = localStorage.getItem('alana_guest_name');
+      if(savedName) document.getElementById('wishName').value = savedName;
+    }catch(e){}
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var name = document.getElementById('wishName').value.trim();
+      var msg = document.getElementById('wishMsg').value.trim();
+      if(!name || !msg) return;
+      submitBtn.disabled = true;
+      statusEl.textContent = '';
+      apiPost('/wishes', { name: name, message: msg })
+        .then(function(){
+          statusEl.textContent = '¡Gracias por tu deseo! 💛';
+          statusEl.className = 'status-msg ok';
+          document.getElementById('wishMsg').value = '';
+          try{ localStorage.setItem('alana_guest_name', name); }catch(e){}
+          loadWishes();
+        }).catch(function(){
+          statusEl.textContent = 'No se pudo enviar. Intenta de nuevo en un momento.';
+          statusEl.className = 'status-msg err';
+        }).finally(function(){ submitBtn.disabled = false; });
+    });
+
+    function loadWishes(){
+      apiGet('/wishes').then(function(list){
+        if(!list.length){
+          listEl.innerHTML = '<p class="board-empty">Todavía no hay deseos. ¡Sé la primera persona en escribir uno!</p>';
+          return;
+        }
+        listEl.innerHTML = list.map(function(v){
+          return '<div class="wish-card"><span class="when">' + escapeHtml(fmtWhen(v.createdAt)) + '</span>' +
+            '<div class="who">' + escapeHtml(v.name||'') + '</div>' +
+            '<p>' + escapeHtml(v.message||'') + '</p></div>';
+        }).join('');
+      }).catch(function(){
+        listEl.innerHTML = '<p class="board-empty">No se pudieron cargar los deseos.</p>';
+      });
+    }
+    loadWishes();
+    setInterval(loadWishes, 15000);
+  }
+
+  // ---------- game ----------
+  function wireGame(){
+    var canvas = document.getElementById('gameCanvas');
+    var ctx = canvas.getContext('2d');
+    var W = canvas.width, H = canvas.height;
+    var liveScoreEl = document.getElementById('liveScore');
+    var bestScoreEl = document.getElementById('bestScore');
+    var playBtn = document.getElementById('playBtn');
+    var boardList = document.getElementById('boardList');
+
+    var modal = document.getElementById('gameModal');
+    var modalBackdrop = document.getElementById('gameModalBackdrop');
+    var modalClose = document.getElementById('gameModalClose');
+    var nameForm = document.getElementById('scoreNameForm');
+    var nameInput = document.getElementById('scoreName');
+    var finalScoreEl = document.getElementById('finalScore');
+    var saveBtn = document.getElementById('scoreSaveBtn');
+    var scoreStatusEl = document.getElementById('scoreStatus');
+    var playAgainBtn = document.getElementById('playAgainBtn');
+
+    function openModal(){
+      modal.hidden = false;
+      startGame();
+    }
+    function closeModal(){
+      modal.hidden = true;
+      running = false;
+      if(raf) cancelAnimationFrame(raf);
+    }
+    modalBackdrop.addEventListener('click', closeModal);
+    modalClose.addEventListener('click', closeModal);
+    playBtn.addEventListener('click', openModal);
+
+    var boatImg = new Image(); boatImg.src = 'game-boat.png';
+    var rockImg = new Image(); rockImg.src = 'game-rock.png';
+    var shellImg = new Image(); shellImg.src = 'game-wave.png';
+
+    var bestLocal = 0;
+    try{ bestLocal = parseInt(localStorage.getItem('alana_best_score')||'0',10)||0; }catch(e){}
+    bestScoreEl.textContent = bestLocal;
+
+    var running = false, gameOver = false, raf = null;
+    var boat, rocks, shells, hearts, particles, t, score, speed;
+
+    function reset(){
+      boat = { x: W*0.2, y: H/2, targetY: H/2, r: 15, bob: 0 };
+      rocks = []; shells = []; hearts = []; particles = [];
+      t = 0; score = 0; speed = 2.6;
+      gameOver = false;
+    }
+
+    function clampY(y){ return Math.max(boat.r+4, Math.min(H-boat.r-4, y)); }
+
+    function spawnRock(){
+      rocks.push({ x: W + 24, y: 30 + Math.random()*(H-60), r: 17 + Math.random()*9, wobble: Math.random()*10 });
+    }
+    function spawnShell(){
+      shells.push({ x: W + 24, y: 24 + Math.random()*(H-48), r: 10, spin: Math.random()*6.28 });
+    }
+    function spawnHeart(){
+      hearts.push({ x: W + 24, y: 30 + Math.random()*(H-60), r: 13, pulse: 0 });
+    }
+    function burst(x,y,color){
+      for(var i=0;i<10;i++){
+        particles.push({ x:x, y:y, vx:(Math.random()-0.5)*4, vy:(Math.random()-0.5)*4, life:28, color:color });
+      }
+    }
+
+    function drawWaterBG(){
+      ctx.fillStyle = '#bdeef2';
+      ctx.fillRect(0,0,W,H);
+      for(var i=0;i<4;i++){
+        ctx.save();
+        ctx.globalAlpha = 0.22;
+        ctx.beginPath();
+        var yy = 24 + i*62;
+        ctx.moveTo(0,yy);
+        for(var x=0;x<=W;x+=20){ ctx.lineTo(x, yy + Math.sin((x+t*2)*0.04+i)*6); }
+        ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath();
+        ctx.fillStyle = '#eaf9fb';
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawBoat(){
+      boat.bob += 0.12;
+      ctx.save();
+      ctx.translate(boat.x, boat.y + Math.sin(boat.bob)*2);
+      var angle = Math.max(-0.3, Math.min(0.3, (boat.targetY-boat.y)*0.01));
+      ctx.rotate(angle);
+      if(boatImg.complete && boatImg.naturalWidth){
+        var bw = 58, bh = bw * (boatImg.naturalHeight / boatImg.naturalWidth);
+        ctx.drawImage(boatImg, -bw/2, -bh*0.56, bw, bh);
+      } else {
+        ctx.fillStyle = '#8a5a2b';
+        ctx.beginPath();
+        ctx.moveTo(-20,6); ctx.quadraticCurveTo(0,20,20,6); ctx.quadraticCurveTo(10,-2,-10,-2); ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#fdf4e2';
+        ctx.beginPath();
+        ctx.moveTo(0,-26); ctx.lineTo(0,-2); ctx.lineTo(14,-4); ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#fdf4e2'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0,-26); ctx.lineTo(0,-2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawRock(r){
+      var ry = r.y + Math.sin(t*0.05 + r.wobble)*3;
+      if(rockImg.complete && rockImg.naturalWidth){
+        var rw = r.r*2.5, rh = rw * (rockImg.naturalHeight / rockImg.naturalWidth);
+        ctx.drawImage(rockImg, r.x-rw/2, ry-rh/2, rw, rh);
+      } else {
+        ctx.save();
+        ctx.translate(r.x, ry);
+        ctx.fillStyle = '#4b6b63';
+        ctx.beginPath();
+        ctx.moveTo(-r.r,4); ctx.lineTo(-r.r*0.5,-r.r); ctx.lineTo(r.r*0.3,-r.r*0.8); ctx.lineTo(r.r,2); ctx.lineTo(r.r*0.6,r.r*0.6); ctx.lineTo(-r.r*0.6,r.r*0.5);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawShell(s){
+      if(shellImg.complete && shellImg.naturalWidth){
+        var sw = s.r*3.4, sh = sw * (shellImg.naturalHeight / shellImg.naturalWidth);
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(Math.sin(s.spin)*0.25);
+        ctx.drawImage(shellImg, -sw/2, -sh/2, sw, sh);
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.spin);
+        ctx.strokeStyle = '#b5703a'; ctx.fillStyle = '#fff6e6'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(0,0,s.r,0,Math.PI*1.5); ctx.lineTo(0,0); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        for(var a=0;a<3.5;a+=0.3){ var rr=s.r*(1-a/4); ctx.lineTo(Math.cos(a)*rr, Math.sin(a)*rr); }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawHeart(h){
+      h.pulse += 0.12;
+      var scale = 1 + Math.sin(h.pulse)*0.1;
+      ctx.save();
+      ctx.translate(h.x, h.y);
+      ctx.scale(scale, scale);
+      ctx.fillStyle = '#4fae5c';
+      ctx.strokeStyle = '#2f7a3a'; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0,-h.r);
+      ctx.bezierCurveTo(h.r,-h.r,h.r*1.3,h.r*0.4,0,h.r);
+      ctx.bezierCurveTo(-h.r*1.3,h.r*0.4,-h.r,-h.r,0,-h.r);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    function dist(ax,ay,bx,by){ return Math.hypot(ax-bx, ay-by); }
+
+    function loop(){
+      if(!running) return;
+      t++;
+      ctx.clearRect(0,0,W,H);
+      drawWaterBG();
+
+      boat.y += (boat.targetY - boat.y) * 0.16;
+      boat.y = clampY(boat.y);
+
+      speed = Math.min(5.2, 2.6 + score*0.02);
+      if(t % 70 === 0) spawnRock();
+      if(t % 55 === 0) spawnShell();
+      if(t % 260 === 0) spawnHeart();
+
+      for(var i = rocks.length-1; i>=0; i--){
+        var r = rocks[i]; r.x -= speed;
+        drawRock(r);
+        if(dist(boat.x, boat.y, r.x, r.y) < boat.r + r.r*0.7){ endGame(); }
+        if(r.x < -40) rocks.splice(i,1);
+      }
+      for(var j = shells.length-1; j>=0; j--){
+        var s = shells[j]; s.x -= speed; s.spin += 0.04;
+        drawShell(s);
+        if(dist(boat.x, boat.y, s.x, s.y) < boat.r + s.r){ score += 1; burst(s.x,s.y,'#b5703a'); shells.splice(j,1); continue; }
+        if(s.x < -30) shells.splice(j,1);
+      }
+      for(var k = hearts.length-1; k>=0; k--){
+        var h = hearts[k]; h.x -= speed;
+        drawHeart(h);
+        if(dist(boat.x, boat.y, h.x, h.y) < boat.r + h.r){ score += 10; burst(h.x,h.y,'#4fae5c'); hearts.splice(k,1); continue; }
+        if(h.x < -30) hearts.splice(k,1);
+      }
+      for(var p = particles.length-1; p>=0; p--){
+        var pt = particles[p]; pt.x += pt.vx; pt.y += pt.vy; pt.life--;
+        ctx.globalAlpha = Math.max(0, pt.life/28);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath(); ctx.arc(pt.x,pt.y,2.4,0,Math.PI*2); ctx.fill();
+        ctx.globalAlpha = 1;
+        if(pt.life<=0) particles.splice(p,1);
+      }
+
+      drawBoat();
+      liveScoreEl.textContent = score;
+
+      if(!gameOver){ raf = requestAnimationFrame(loop); }
+    }
+
+    function endGame(){
+      if(gameOver) return;
+      gameOver = true; running = false;
+      if(score > bestLocal){
+        bestLocal = score;
+        bestScoreEl.textContent = bestLocal;
+        try{ localStorage.setItem('alana_best_score', String(bestLocal)); }catch(e){}
+      }
+      finalScoreEl.textContent = score;
+      scoreStatusEl.textContent = '';
+      scoreStatusEl.className = 'status-msg';
+      saveBtn.hidden = false;
+      saveBtn.disabled = false;
+      nameInput.disabled = false;
+      playAgainBtn.hidden = true;
+      var savedName = '';
+      try{ savedName = localStorage.getItem('alana_guest_name') || ''; }catch(e){}
+      if(!savedName){
+        var nameEl = document.getElementById('rsvpName');
+        savedName = (nameEl && nameEl.value.trim()) || '';
+      }
+      nameInput.value = savedName;
+      nameForm.hidden = false;
+    }
+
+    function loadScores(){
+      apiGet('/scores').then(function(list){
+        if(!list.length){
+          boardList.innerHTML = '<div class="board-empty">Aún no hay puntajes. ¡Sé la primera!</div>';
+          return;
+        }
+        var medals = ['🥇','🥈','🥉'];
+        boardList.innerHTML = list.map(function(v,i){
+          var rank = medals[i] || ('#' + (i+1));
+          return '<div class="board-row"><span><span class="rank">' + rank + '</span>' + escapeHtml(v.name||'Jugador') + '</span><span>' + (v.points||0) + ' pts</span></div>';
+        }).join('');
+      }).catch(function(){
+        boardList.innerHTML = '<div class="board-empty">No se pudo cargar la tabla.</div>';
+      });
+    }
+
+    saveBtn.addEventListener('click', function(){
+      var name = nameInput.value.trim();
+      if(!name){ nameInput.focus(); return; }
+      saveBtn.disabled = true;
+      nameInput.disabled = true;
+      try{ localStorage.setItem('alana_guest_name', name); }catch(e){}
+      apiPost('/scores', { name: name, points: score }).then(function(){
+        scoreStatusEl.textContent = '¡Puntaje guardado! 🏆';
+        scoreStatusEl.className = 'status-msg ok';
+        saveBtn.hidden = true;
+        playAgainBtn.hidden = false;
+        loadScores();
+      }).catch(function(){
+        scoreStatusEl.textContent = 'No se pudo guardar. Intenta de nuevo.';
+        scoreStatusEl.className = 'status-msg err';
+        saveBtn.disabled = false;
+        nameInput.disabled = false;
+      });
+    });
+
+    playAgainBtn.addEventListener('click', function(){
+      nameForm.hidden = true;
+      startGame();
+    });
+
+    function startGame(){
+      nameForm.hidden = true;
+      reset();
+      running = true;
+      raf = requestAnimationFrame(loop);
+    }
+
+    function setTargetFromClient(clientY){
+      var rect = canvas.getBoundingClientRect();
+      var scale = H / rect.height;
+      boat.targetY = clampY((clientY - rect.top) * scale);
+    }
+
+    var dragging = false;
+    canvas.addEventListener('pointerdown', function(e){
+      e.preventDefault();
+      if(!running && !gameOver){ startGame(); return; }
+      if(!running) return;
+      dragging = true;
+      setTargetFromClient(e.clientY);
+    });
+    canvas.addEventListener('pointermove', function(e){
+      if(dragging && running) setTargetFromClient(e.clientY);
+    });
+    window.addEventListener('pointerup', function(){ dragging = false; });
+    window.addEventListener('keydown', function(e){
+      if(modal.hidden) return;
+      if(e.code === 'ArrowUp' || e.code === 'KeyW'){ e.preventDefault(); if(running) boat.targetY = clampY(boat.targetY - 34); }
+      else if(e.code === 'ArrowDown' || e.code === 'KeyS'){ e.preventDefault(); if(running) boat.targetY = clampY(boat.targetY + 34); }
+    });
+
+    reset();
+    drawWaterBG();
+    drawBoat();
+
+    loadScores();
+    setInterval(loadScores, 15000);
+  }
+
+  wireRsvp();
+  wireWishes();
+  wireGame();
+})();
+</script>
+</body>
+</html>
