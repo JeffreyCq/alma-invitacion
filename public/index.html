@@ -246,7 +246,8 @@ textarea{resize:vertical;min-height:70px}
   padding:max(16px, env(safe-area-inset-top,0px)) max(16px, env(safe-area-inset-right,0px)) max(16px, env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px));
 }
 .game-modal[hidden]{display:none}
-.game-modal-backdrop{position:absolute;inset:0;background:rgba(8,36,44,.68);backdrop-filter:blur(2px)}
+body.modal-open{overflow:hidden;position:fixed;width:100%;top:var(--scroll-y,0)}
+.game-modal-backdrop{position:absolute;inset:0;background:rgba(8,36,44,.68);backdrop-filter:blur(2px);touch-action:none}
 .game-modal-panel{
   position:relative;z-index:1;background:var(--card);border-radius:22px;padding:1.3rem;
   max-width:560px;width:100%;max-height:92vh;overflow-y:auto;text-align:center;
@@ -917,7 +918,18 @@ footer .big{font-family:"Baloo 2";color:var(--ocean-deep);font-size:.95rem;margi
     var scoreStatusEl = document.getElementById('scoreStatus');
     var playAgainBtn = document.getElementById('playAgainBtn');
 
+    function lockScroll(){
+      var scrollY = window.scrollY;
+      document.body.style.setProperty('--scroll-y', '-' + scrollY + 'px');
+      document.body.classList.add('modal-open');
+      document.body.dataset.scrollY = scrollY;
+    }
+    function unlockScroll(){
+      document.body.classList.remove('modal-open');
+      window.scrollTo(0, parseInt(document.body.dataset.scrollY || '0', 10));
+    }
     function openModal(){
+      lockScroll();
       modal.hidden = false;
       startGame();
     }
@@ -925,6 +937,7 @@ footer .big{font-family:"Baloo 2";color:var(--ocean-deep);font-size:.95rem;margi
       modal.hidden = true;
       running = false;
       if(raf) cancelAnimationFrame(raf);
+      unlockScroll();
     }
     modalBackdrop.addEventListener('click', closeModal);
     modalClose.addEventListener('click', closeModal);
