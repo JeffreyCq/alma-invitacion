@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — Alma</title>
+<style>
+:root{
+  --ocean-deep:#0a4f63;
+  --ocean:#136b7e;
+  --lagoon:#2fb6b0;
+  --sand:#fdf4e2;
+  --sand-deep:#f7e6c2;
+  --coral:#ff6a4d;
+  --ink:#113038;
+  --muted:#5c7c80;
+  --card:#ffffff;
+  --danger:#c03b2b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sand);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+h1{color:var(--ocean-deep);font-size:1.6rem;margin:0 0 1rem}
+h2{color:var(--ocean-deep);font-size:1.2rem;margin:1.5rem 0 .8rem;display:flex;align-items:center;gap:8px}
+.badge{background:var(--lagoon);color:#fff;font-size:.75rem;padding:2px 10px;border-radius:999px;font-weight:700}
+
+/* login */
+.login-box{max-width:360px;margin:80px auto;background:var(--card);border-radius:16px;padding:2rem;box-shadow:0 8px 24px -14px rgba(10,60,70,.35);text-align:center}
+.login-box h1{margin-bottom:.5rem}
+.login-box p{color:var(--muted);font-size:.9rem;margin:0 0 1.2rem}
+.login-box input{width:100%;border:2px solid var(--sand-deep);border-radius:10px;padding:10px 13px;font-size:1rem;margin-bottom:12px}
+.login-box input:focus{outline:2px solid var(--lagoon);border-color:var(--lagoon)}
+.login-box .err{color:var(--danger);font-size:.85rem;font-weight:700;min-height:1.2em;margin-bottom:8px}
+
+/* tabs */
+.tabs{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap}
+.tab{background:var(--card);border:2px solid var(--sand-deep);border-radius:999px;padding:8px 18px;font-weight:700;font-size:.9rem;cursor:pointer;color:var(--ink)}
+.tab.active{background:var(--ocean-deep);color:#fff;border-color:var(--ocean-deep)}
+
+/* table */
+.card{background:var(--card);border-radius:16px;padding:1rem;box-shadow:0 8px 24px -14px rgba(10,60,70,.35);overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{text-align:left;padding:8px 10px;border-bottom:2px solid var(--sand-deep);color:var(--ocean-deep);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--sand-deep);vertical-align:top}
+tr:last-child td{border-bottom:none}
+.empty{text-align:center;color:var(--muted);padding:2rem;font-weight:600}
+
+/* buttons */
+.btn{border:none;border-radius:999px;padding:6px 14px;font-weight:700;font-size:.82rem;cursor:pointer}
+.btn-del{background:#fde8e5;color:var(--danger)}
+.btn-del:hover{background:var(--danger);color:#fff}
+.btn-primary{background:var(--coral);color:#fff;font-size:1rem;padding:12px 20px;width:100%;border:none;border-radius:999px;font-weight:700;cursor:pointer}
+.btn-primary:hover{background:#ff5536}
+.btn-logout{background:var(--sand-deep);color:var(--ink);font-size:.82rem;padding:6px 16px}
+
+.top-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.status{font-size:.85rem;color:var(--muted);margin-top:8px}
+.attending-si{color:#128a4a;font-weight:700}
+.attending-no{color:var(--danger);font-weight:700}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login-box">
+  <h1>Admin Panel</h1>
+  <p>Ingresa la clave de administrador</p>
+  <input type="password" id="keyInput" placeholder="Clave" autofocus>
+  <div class="err" id="loginErr"></div>
+  <button class="btn-primary" id="loginBtn">Entrar</button>
+</div>
+
+<div id="appView" class="wrap" hidden>
+  <div class="top-bar">
+    <h1>Panel de Administración</h1>
+    <button class="btn btn-logout" id="logoutBtn">Cerrar sesión</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="rsvps">Confirmaciones</button>
+    <button class="tab" data-tab="wishes">Deseos</button>
+    <button class="tab" data-tab="scores">Puntajes</button>
+  </div>
+
+  <div id="panel-rsvps" class="card">
+    <h2>Confirmaciones <span class="badge" id="rsvpBadge">0</span></h2>
+    <div id="rsvpTable"></div>
+  </div>
+
+  <div id="panel-wishes" class="card" hidden>
+    <h2>Deseos <span class="badge" id="wishBadge">0</span></h2>
+    <div id="wishTable"></div>
+  </div>
+
+  <div id="panel-scores" class="card" hidden>
+    <h2>Puntajes <span class="badge" id="scoreBadge">0</span></h2>
+    <div id="scoreTable"></div>
+  </div>
+
+  <div class="status" id="status"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var adminKey = '';
+  var loginView = document.getElementById('loginView');
+  var appView = document.getElementById('appView');
+  var keyInput = document.getElementById('keyInput');
+  var loginErr = document.getElementById('loginErr');
+  var statusEl = document.getElementById('status');
+
+  function headers(){ return { 'X-Admin-Key': adminKey, 'Content-Type': 'application/json' }; }
+
+  function apiGet(path){
+    return fetch('/api/admin' + path, { headers: headers() }).then(function(r){
+      if(r.status === 401) throw new Error('unauthorized');
+      if(!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    });
+  }
+  function apiDelete(path){
+    return fetch('/api/admin' + path, { method: 'DELETE', headers: headers() }).then(function(r){
+      if(r.status === 401) throw new Error('unauthorized');
+      if(!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    });
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+  function fmtDate(ts){
+    if(!ts) return '';
+    return new Date(ts).toLocaleString('es-CR', { dateStyle:'medium', timeStyle:'short' });
+  }
+
+  function flash(msg){ statusEl.textContent = msg; setTimeout(function(){ statusEl.textContent = ''; }, 3000); }
+
+  // --- login ---
+  function tryLogin(){
+    adminKey = keyInput.value.trim();
+    if(!adminKey){ loginErr.textContent = 'Ingresa la clave'; return; }
+    loginErr.textContent = '';
+    apiGet('/rsvps').then(function(){
+      sessionStorage.setItem('alma_admin_key', adminKey);
+      loginView.hidden = true;
+      appView.hidden = false;
+      loadAll();
+    }).catch(function(){
+      loginErr.textContent = 'Clave incorrecta';
+      adminKey = '';
+    });
+  }
+  document.getElementById('loginBtn').addEventListener('click', tryLogin);
+  keyInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') tryLogin(); });
+  document.getElementById('logoutBtn').addEventListener('click', function(){
+    sessionStorage.removeItem('alma_admin_key');
+    adminKey = '';
+    appView.hidden = true;
+    loginView.hidden = false;
+    keyInput.value = '';
+  });
+
+  var saved = sessionStorage.getItem('alma_admin_key');
+  if(saved){ adminKey = saved; tryLogin(); }
+
+  // --- tabs ---
+  var tabs = document.querySelectorAll('.tab');
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){
+      tabs.forEach(function(b){ b.classList.remove('active'); });
+      t.classList.add('active');
+      document.querySelectorAll('[id^="panel-"]').forEach(function(p){ p.hidden = true; });
+      document.getElementById('panel-' + t.dataset.tab).hidden = false;
+    });
+  });
+
+  // --- rsvps ---
+  function loadRsvps(){
+    apiGet('/rsvps').then(function(rows){
+      document.getElementById('rsvpBadge').textContent = rows.length;
+      if(!rows.length){ document.getElementById('rsvpTable').innerHTML = '<div class="empty">Sin confirmaciones</div>'; return; }
+      var html = '<table><tr><th>Nombre</th><th>Asiste</th><th>Personas</th><th>Teléfono</th><th>Mensaje</th><th>Fecha</th><th></th></tr>';
+      rows.forEach(function(r){
+        var cls = r.attending === 'si' ? 'attending-si' : 'attending-no';
+        html += '<tr><td>' + escapeHtml(r.name) + '</td><td class="' + cls + '">' + escapeHtml(r.attending) + '</td><td>' + r.guests +
+          '</td><td>' + escapeHtml(r.phone || '') + '</td><td>' + escapeHtml(r.message || '') +
+          '</td><td style="white-space:nowrap">' + fmtDate(r.createdAt) + '</td><td><button class="btn btn-del" data-del="rsvps/' + r.id + '">Borrar</button></td></tr>';
+      });
+      html += '</table>';
+      document.getElementById('rsvpTable').innerHTML = html;
+    });
+  }
+
+  // --- wishes ---
+  function loadWishes(){
+    apiGet('/wishes').then(function(rows){
+      document.getElementById('wishBadge').textContent = rows.length;
+      if(!rows.length){ document.getElementById('wishTable').innerHTML = '<div class="empty">Sin deseos</div>'; return; }
+      var html = '<table><tr><th>Nombre</th><th>Mensaje</th><th>Fecha</th><th></th></tr>';
+      rows.forEach(function(r){
+        html += '<tr><td>' + escapeHtml(r.name) + '</td><td>' + escapeHtml(r.message) +
+          '</td><td style="white-space:nowrap">' + fmtDate(r.createdAt) + '</td><td><button class="btn btn-del" data-del="wishes/' + r.id + '">Borrar</button></td></tr>';
+      });
+      html += '</table>';
+      document.getElementById('wishTable').innerHTML = html;
+    });
+  }
+
+  // --- scores ---
+  function loadScores(){
+    apiGet('/scores').then(function(rows){
+      document.getElementById('scoreBadge').textContent = rows.length;
+      if(!rows.length){ document.getElementById('scoreTable').innerHTML = '<div class="empty">Sin puntajes</div>'; return; }
+      var html = '<table><tr><th>#</th><th>Nombre</th><th>Puntos</th><th>Fecha</th><th></th></tr>';
+      rows.forEach(function(r, i){
+        html += '<tr><td>' + (i+1) + '</td><td>' + escapeHtml(r.name) + '</td><td>' + r.points +
+          '</td><td style="white-space:nowrap">' + fmtDate(r.createdAt) + '</td><td><button class="btn btn-del" data-del="scores/' + r.id + '">Borrar</button></td></tr>';
+      });
+      html += '</table>';
+      document.getElementById('scoreTable').innerHTML = html;
+    });
+  }
+
+  function loadAll(){ loadRsvps(); loadWishes(); loadScores(); }
+
+  // --- delete handler (delegated) ---
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-del]');
+    if(!btn) return;
+    if(!confirm('¿Seguro que quieres borrar este registro?')) return;
+    btn.disabled = true;
+    apiDelete('/' + btn.dataset.del).then(function(){
+      flash('Registro eliminado');
+      loadAll();
+    }).catch(function(){
+      flash('Error al eliminar');
+      btn.disabled = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>

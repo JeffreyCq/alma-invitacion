@@ -7,6 +7,7 @@ const { DatabaseSync } = require('node:sqlite');
 
 const PORT = process.env.PORT || 3000;
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'data', 'app.db');
+const ADMIN_KEY = process.env.ADMIN_KEY || 'alma2027';
 
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 const db = new DatabaseSync(DB_PATH);
@@ -105,6 +106,49 @@ app.get('/api/scores', (req, res) => {
     'SELECT name, points FROM scores ORDER BY points DESC, createdAt ASC LIMIT 10'
   ).all();
   res.json(rows);
+});
+
+// ---------- Admin ----------
+function adminAuth(req, res, next){
+  const key = req.headers['x-admin-key'] || req.query.key;
+  if(key !== ADMIN_KEY) return res.status(401).json({ error: 'unauthorized' });
+  next();
+}
+
+app.get('/api/admin/rsvps', adminAuth, (req, res) => {
+  const rows = db.prepare('SELECT * FROM rsvps ORDER BY createdAt DESC').all();
+  res.json(rows);
+});
+
+app.delete('/api/admin/rsvps/:id', adminAuth, (req, res) => {
+  const id = Number.parseInt(req.params.id, 10);
+  if(Number.isNaN(id)) return res.status(400).json({ error: 'invalid id' });
+  db.prepare('DELETE FROM rsvps WHERE id = ?').run(id);
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/wishes', adminAuth, (req, res) => {
+  const rows = db.prepare('SELECT * FROM wishes ORDER BY createdAt DESC').all();
+  res.json(rows);
+});
+
+app.delete('/api/admin/wishes/:id', adminAuth, (req, res) => {
+  const id = Number.parseInt(req.params.id, 10);
+  if(Number.isNaN(id)) return res.status(400).json({ error: 'invalid id' });
+  db.prepare('DELETE FROM wishes WHERE id = ?').run(id);
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/scores', adminAuth, (req, res) => {
+  const rows = db.prepare('SELECT * FROM scores ORDER BY points DESC, createdAt ASC').all();
+  res.json(rows);
+});
+
+app.delete('/api/admin/scores/:id', adminAuth, (req, res) => {
+  const id = Number.parseInt(req.params.id, 10);
+  if(Number.isNaN(id)) return res.status(400).json({ error: 'invalid id' });
+  db.prepare('DELETE FROM scores WHERE id = ?').run(id);
+  res.json({ ok: true });
 });
 
 app.use(express.static(path.join(__dirname, 'public')));
